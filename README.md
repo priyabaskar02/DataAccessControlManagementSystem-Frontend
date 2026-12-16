@@ -123,13 +123,10 @@ data-access-control-frontend/
     │   └── Datasets.jsx
     └── services/
         └── api.js
+---
 
-## 9. Security
-Never commit your real .env file or database credentials.
 
-This app stores the JWT in localStorage for straightforward Bearer-token integration. For stronger protection, HttpOnly secure cookies with matching backend CSRF/CORS configuration can be used.
 
-A user only receives authorized datasets from the backend; frontend filtering is not relied on as a security boundary.
 
 
 ## 10. Suggested Deployment

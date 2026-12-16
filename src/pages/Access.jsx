@@ -1,0 +1,19 @@
+import React from "react";
+import { useEffect, useState } from 'react';
+import { RefreshCw, UserPlus, UserRoundX } from 'lucide-react';
+import { accessApi, datasetApi } from '../services/api';
+import { Empty } from './Dashboard';
+
+export default function Access() {
+  const [mappings,setMappings]=useState([]); const [datasets,setDatasets]=useState([]);
+  const [form,setForm]=useState({userId:'',datasetId:''}); const [error,setError]=useState(''); const [success,setSuccess]=useState(''); const [busy,setBusy]=useState(false);
+  const load=async()=>{try{setError('');const [a,d]=await Promise.all([accessApi.list(),datasetApi.list()]);setMappings(a);setDatasets(d);}catch(e){setError(e.response?.data?.message||'Unable to load access mappings or datasets.');}};
+  useEffect(()=>{load();},[]);
+  const assign=async e=>{e.preventDefault();setBusy(true);setError('');setSuccess('');try{await accessApi.assign(form);setSuccess('Access assigned successfully.');setForm({userId:'',datasetId:''});await load();}catch(e){setError(e.response?.data?.message||'Assignment failed. Check the user ID and dataset ID.');}finally{setBusy(false);}};
+  const revoke=async row=>{const uid=row.userId||row.user?._id||row.user?.id;const did=row.datasetId||row.dataset?._id||row.dataset?.id;if(!uid||!did){setError('This mapping does not expose userId and datasetId. Check the API response shape in src/services/api.js.');return;}if(!window.confirm('Revoke this access?'))return;try{await accessApi.revoke(uid,did);setSuccess('Access revoked.');await load();}catch(e){setError(e.response?.data?.message||'Could not revoke access.');}};
+  return <div className="page-stack"><div className="welcome-row"><div><h2>Access control</h2><p>Grant dataset access to users and review existing mappings.</p></div><button className="icon-button" onClick={load}><RefreshCw size={17}/></button></div>
+    {error&&<div className="error-box">{error}</div>}{success&&<div className="success-box">{success}</div>}
+    <div className="content-two-col"><form className="panel form-stack" onSubmit={assign}><div className="panel-heading"><span className="panel-icon"><UserPlus size={19}/></span><div><h3>Assign dataset access</h3><p>Use the MongoDB user ID and dataset ID.</p></div></div><label className="field"><span>User ID</span><input value={form.userId} onChange={e=>setForm({...form,userId:e.target.value})} placeholder="Paste user's MongoDB _id" required/></label><label className="field"><span>Dataset</span><select value={form.datasetId} onChange={e=>setForm({...form,datasetId:e.target.value})} required><option value="">Choose a dataset</option>{datasets.map((d,i)=><option key={d.id||d._id||i} value={d.id||d._id}>{d.name||d.datasetName} · {d.id||d._id}</option>)}</select></label><button className="primary-button" disabled={busy}>{busy?'Assigning…':'Assign access'} <UserPlus size={17}/></button></form>
+      <div className="panel"><div className="panel-heading"><span className="panel-icon purple"><UserRoundX size={19}/></span><div><h3>Access mappings</h3><p>Current user-to-dataset permissions.</p></div></div>{mappings.length===0?<Empty text="No access mappings returned."/>:<div className="mapping-list">{mappings.map((m,i)=><div className="mapping-row" key={m.id||m._id||i}><div className="mapping-avatar"><UserPlus size={17}/></div><div className="mapping-info"><b>{m.userEmail||m.email||m.user?.email||m.userId||'User'}</b><small>{m.datasetName||m.dataset?.name||m.datasetId||'Dataset'}</small></div><button className="row-action danger" onClick={()=>revoke(m)} title="Revoke access"><UserRoundX size={17}/></button></div>)}</div>}</div></div>
+  </div>;
+}

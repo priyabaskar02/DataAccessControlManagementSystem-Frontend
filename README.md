@@ -3,6 +3,7 @@
 A role-based React + Vite frontend dashboard for the **FSD-25 Data Access Control Management System (AccessHub)**, built with **React**, **Vite**, **React Router**, and **Axios**, integrated with the Spring Boot REST API.
 
 - Live Backend API (Render): https://dataaccesscontrolmanagementsystem-api.onrender.com
+- Live Frontend (vercel) : https://data-access-control-management-syst-six.vercel.app
 - Frontend Repository: https://github.com/priyabaskar02/DataAccessControlManagementSystem-Frontend
 - Backend Repository: https://github.com/priyabaskar02/DataAccesscontrolManagementSystem-API
 
@@ -134,4 +135,4 @@ A user only receives authorized datasets from the backend; frontend filtering is
 ## 10. Suggested Deployment
 Deploy dist as a static site (for example, Vercel, Render Static Site, or Netlify). Set VITE_API_BASE_URL in the hosting environment to https://dataaccesscontrolmanagementsystem-api.onrender.com and configure the backend CORS allowlist to include the deployed frontend URL.
 
-- **Live Frontend:** https://data-access-control-management-syst-six.vercel.app
+

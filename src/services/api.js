@@ -1,3 +1,4 @@
+
 import axios from 'axios';
 
 const api = axios.create({
@@ -76,12 +77,18 @@ export const accessApi = {
     const { data } = await api.get('/api/access');
     return unwrap(data);
   },
+  async my() {
+    const { data } = await api.get('/api/access/my');
+    return unwrap(data);
+  },
   async assign(payload) {
     const { data } = await api.post('/api/access/assign', payload);
     return data;
   },
   async revoke(userId, datasetId) {
-    const { data } = await api.delete(`/api/access/${encodeURIComponent(userId)}/${encodeURIComponent(datasetId)}`);
+    const { data } = await api.delete('/api/access/revoke', {
+      params: { userId, datasetId }
+    });
     return data;
   }
 };
